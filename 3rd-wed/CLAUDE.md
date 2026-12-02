@@ -50,7 +50,7 @@ Monorepo.
 - Bottom actions sit at safe-area inset + `AppSpacing.ctaBottom` (12) via the shared `BottomSafeArea`
   widget; Figma Bottom CTA/footers carry the same 12 above the home indicator. Do not use
   `SafeArea(minimum: ...)` for spacing: it yields max(inset, N), so the gap vanishes on gesture-bar devices.
-- Home has three modules: the highlight session picked by operators, business inquiries
+- Home modules: the highlight session picked by operators, the asset-finding module (우리 회사 자산 찾기, opens the dataroom `/asset-kit` page in the in-app browser), business inquiries
   (비즈니스 문의) to operators, and my business cards. Session details (program, speakers, panel,
   host) live only on the session detail screen.
 
