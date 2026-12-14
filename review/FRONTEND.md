@@ -219,5 +219,5 @@ Read `.github/workflows/ci.yml` first; what runs differs per repository.
   - Report: one comment in the summary: dedicated UI is developed in the repository that renders it
     ("전용 UI는 해당 repo에서 개발할 것."), naming each such component and the repositories the search
     found (for example `dataroom-web`, `tracky`). A dedicated component that stays needs
-    `@usedBy <repo>, <repo>` in its declaration doc comment; flag a missing or stale tag. Not
+    `@usedBy <repo>, <repo>` in its declaration doc comment (repository names only, not packages inside the repo and not discontinued services); flag a missing or stale tag. Not
     blocking.
