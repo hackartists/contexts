@@ -72,6 +72,10 @@ git diff --numstat origin/dev...HEAD -- . ':!**/Cargo.lock' ':!**/pnpm-lock.yaml
   The kind's behaviour lives in its trait impl in the owning sdk; a consumer calls it. In the UI, a
   single-choice control whose option changes the downstream flow is the same signal. A fixed,
   closed set of cases stays a plain `match`/`if`.
+- **One file per gRPC method**: in a service, each `#[grpc]` function is its own file at
+  `src/controllers/grpc/{version}/{domain...}/{method_name}.rs` (`src/controllers/grpc/v1/structure/list.rs`),
+  named after the method in snake_case. A helper used by several methods of one domain sits in
+  that domain's `mod.rs`. Business logic stays outside `controllers/`.
 - **Typed values across boundaries**: events and gRPC messages carry sdk types, never JSON in a
   `String` or `serde_json::Value`.
 - **Frontend/backend naming**: a UI file that is the counterpart of a backend type keeps the link

@@ -87,7 +87,13 @@ Read the repository's `ci.yml` to confirm it calls the shared workflow and with 
 
 - [ ] **B5. Service ownership and layout**
   - Check: server code in `src/`, contract in `sdk/`, schema in this repository's
-    `migrations/`. Modules are named after the domain aggregate, not the transport. Auth is
+    `migrations/`. Modules are named after the domain aggregate, not the transport, except
+    `src/controllers/`, which holds the transport entry points. Each `#[grpc]` function is its own
+    file at `src/controllers/grpc/{version}/{domain...}/{method_name}.rs`, named after the method in
+    snake_case (`controllers/grpc/v1/structure/list.rs`); several `#[grpc]` functions in one file, a
+    file named after the domain instead of the method, or `#[grpc]` handlers outside
+    `src/controllers/grpc/` are findings. A helper shared by the methods of one domain lives in that
+    domain's `mod.rs`. Auth is
     checked per method in the service itself, even when a caller already checked it. Logic that
     belongs to another service's domain (`services.yaml`, the other README's "Not in this
     service") is flagged under C2.
