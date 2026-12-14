@@ -112,6 +112,8 @@ to apply.
     flagged: `//`, `/* */` and `#` comments; any comment inside a function body, `///` and
     `/** */` included, since tools ignore it there; and doc comments that narrate steps,
     implementation details, history, or TODOs.
+  - Exception: the `@usedBy <repo>, <repo>` tag in the declaration doc comment of a non-primitive
+    component in `react-components` is required there (F14), not a finding.
   - Check: every comment the diff adds. Whole-file scope: in a file the diff touches, comments the
     rules forbid are flagged too, even on unchanged lines. Untouched files stay as they are.
     Generated files keep their generator's header.

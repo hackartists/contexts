@@ -42,6 +42,8 @@ Read `.github/workflows/ci.yml` first; what runs differs per repository.
     dropdown menu, tabs, tooltip, table, badge, empty state, spinner, skeleton, and so on), and a
     local component that copies or nearly copies a shared one.
   - A component that a second app needs belongs in `react-components`, in its own PR there (C2).
+    Only primitives start there; dedicated UI is developed in the repository that renders it and
+    is promoted when a second repository needs it (F14).
   - Report: inline, naming the component and its import path. Collapse repeats into one comment
     listing the sites.
 
@@ -205,3 +207,17 @@ Read `.github/workflows/ci.yml` first; what runs differs per repository.
     one — `field_schema.rs` ↔ `field-widget.tsx`, not `simple-input.tsx`). This is a naming rule,
     not a requirement to mirror backend directories.
   - Report: inline, naming the backend type to align with. Recommendation.
+
+- [ ] **F14. Dedicated UI in react-components** (PRs to `react-components` only)
+  - Check: for each component, hook or util the diff adds or changes under
+    `packages/components/src`, decide whether it is a primitive: a design-system part (Button,
+    Input, Table), domain-free, used or clearly about to be used by two or more repositories.
+    Screen- or feature-specific UI (assessments, reports, data-room wording) is dedicated. For a
+    dedicated one, find its consumers by searching the sources of the repositories that depend on
+    `@biyard/components` (direct names, the `index.ts` barrel and sub-path imports, and the
+    `react-components` domain packages that use it); do not guess.
+  - Report: one comment in the summary: dedicated UI is developed in the repository that renders it
+    ("전용 UI는 해당 repo에서 개발할 것."), naming each such component and the repositories the search
+    found (for example `dataroom-web`, `tracky`). A dedicated component that stays needs
+    `@usedBy <repo>, <repo>` in its declaration doc comment; flag a missing or stale tag. Not
+    blocking.
