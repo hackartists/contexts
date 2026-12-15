@@ -97,7 +97,17 @@ Read the repository's `ci.yml` to confirm it calls the shared workflow and with 
     checked per method in the service itself, even when a caller already checked it. Logic that
     belongs to another service's domain (`services.yaml`, the other README's "Not in this
     service") is flagged under C2.
-  - Report: inline, naming the directory or the owning repository.
+  - Check (one type per file): each `struct`, `enum` and `trait` is its own file named after the
+    type in snake_case, in the directory of the domain that owns it
+    (`controllers/grpc/v1/structure_change/change_log_entry.rs` for `ChangeLogEntry`), and its
+    `impl` blocks, trait impls, `From` / `TryFrom` conversions (including `From<T> for pb::X`) and
+    constructors sit in that file, so the type owns its behaviour. Findings: a file defining two
+    or more of them; a file not named after its type; a type whose `impl` or conversion lives in
+    another file; a type defined in a `mod.rs` or a `#[grpc]` handler file. A `mod.rs` holds only
+    `mod` / `pub use` declarations and the private steps several handlers share; it may also keep
+    a one-line `type` alias or a `const`. Helper types used only by tests stay in `tests.rs`.
+  - Report: inline, naming the directory or the owning repository; one-type-per-file findings
+    once per file, listing the types and the file each one goes to.
 
 - [ ] **B6. SDK boundary**
   - Rules: another service is used only through its `<name>-sdk` (a git dependency on that

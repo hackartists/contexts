@@ -75,7 +75,14 @@ git diff --numstat origin/dev...HEAD -- . ':!**/Cargo.lock' ':!**/pnpm-lock.yaml
 - **One file per gRPC method**: in a service, each `#[grpc]` function is its own file at
   `src/controllers/grpc/{version}/{domain...}/{method_name}.rs` (`src/controllers/grpc/v1/structure/list.rs`),
   named after the method in snake_case. A helper used by several methods of one domain sits in
-  that domain's `mod.rs`. Business logic stays outside `controllers/`.
+  that domain's `mod.rs`. The handler runs its API's flow itself (auth, parsing, transaction,
+  steps, audit, event, response); `services/` keeps only the engines that events, workers or
+  several domains also call.
+- **One type per file**: each `struct`, `enum` and `trait` is its own file named after the type
+  in snake_case, in the directory of the domain that owns it, together with its `impl` blocks,
+  trait impls and `From` / `TryFrom` conversions, so the type owns its behaviour. A `mod.rs` or a
+  `#[grpc]` handler file defines no type (a one-line `type` alias or a `const` may stay in
+  `mod.rs`); test-only helper types stay in `tests.rs`.
 - **Typed values across boundaries**: events and gRPC messages carry sdk types, never JSON in a
   `String` or `serde_json::Value`.
 - **Frontend/backend naming**: a UI file that is the counterpart of a backend type keeps the link
