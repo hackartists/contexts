@@ -2,7 +2,7 @@
 
 The rules a Biyard repository follows when it has no rules file of its own in the shared context
 repository. They apply to every service repository split out of `biyard/dataroom`, to the shared
-repositories (`rbdk`, `react-components`, `rust-backend-ci`, `frontend-ci`, the templates) and,
+repositories (`rbdk`, `rust-backend-ci`, `frontend-ci`, the templates) and,
 as far as they fit, to every other Biyard repository. A repository's own `README.md` adds to them;
 where the README is stricter, it wins. Code review enforces every rule below; how each one is
 checked is in `COMMON.md`, `BACKEND.md` and `FRONTEND.md`.
@@ -13,8 +13,8 @@ checked is in `COMMON.md`, `BACKEND.md` and `FRONTEND.md`.
   frontend, or one shared library. The one-line purpose of every repository is in the repository
   map (`services.yaml`); the repository's `README.md` is the authority on what it owns.
 - Shared code: domain-free Rust in `biyard/rbdk`; domain types, events, proto and the error enum in
-  the owning service's `sdk/` (`<name>-sdk`); React UI used by more than one app in
-  the vendored `packages/` of each frontend repository; CI in `biyard/rust-backend-ci` / `biyard/frontend-ci`.
+  the owning service's `sdk/` (`<name>-sdk`); React UI in
+  each frontend repository's own `packages/` (no shared UI repository); CI in `biyard/rust-backend-ci` / `biyard/frontend-ci`.
 - `biyard/dataroom` is the monorepo being split up. No new development goes there.
 - Internal stack is Rust and Go. Go is acceptable where Rust compile cost is a burden; keep its
   memory low by managing GC deliberately (`GOMEMLIMIT`, no allocation churn on hot paths).

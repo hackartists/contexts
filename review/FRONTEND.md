@@ -58,7 +58,7 @@ Read `.github/workflows/ci.yml` first; what runs differs per repository.
   - Report: inline, naming the library and the function or hook.
 
 - [ ] **F3. Source layout**
-  - Rules (the layout of `tracky/ui` and the `ui/` of `react-components` packages): `pages/` one
+  - Rules (the layout of `tracky/ui` and the `ui/` of the vendored `packages/*`): `pages/` one
     screen per route, a component only one page uses lives in that page's folder; `components/`
     shared by two or more pages; `hooks/` every custom hook, one per file
     (`hooks/use-<name>.ts` exporting `use<Name>` and the interface it returns) — no
