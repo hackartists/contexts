@@ -42,7 +42,7 @@ src/
 ├── main.rs · lib.rs · config.rs · error.rs
 ├── grpc/        service.rs, auth.rs, methods/<resource>.rs
 ├── api/         <resource>/<handler>.rs (HTTP services only)
-├── models/      one #[derive(PostgresEntity)] per file, skip_schema mirrors alongside
+├── models/      {table_name}/mod.rs = main model, {table_name}/{model}.rs = PostgresReadEntity, {table_name}/tests.rs
 ├── services/    business logic and outbound clients
 ├── types/       DTOs shared by grpc/ and api/; ts-rs behind the ts-bridge feature
 └── events/      link() and consumers; produced event schemas live in sdk/

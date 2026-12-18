@@ -103,9 +103,23 @@ Read the repository's `ci.yml` to confirm it calls the shared workflow and with 
     `impl` blocks, trait impls, `From` / `TryFrom` conversions (including `From<T> for pb::X`) and
     constructors sit in that file, so the type owns its behaviour. Findings: a file defining two
     or more of them; a file not named after its type; a type whose `impl` or conversion lives in
-    another file; a type defined in a `mod.rs` or a `#[grpc]` handler file. A `mod.rs` holds only
+    another file; a type defined in a `mod.rs` or a `#[grpc]` handler file, except the main model
+    of `models/{table_name}/mod.rs` (see the models check). A `mod.rs` holds only
     `mod` / `pub use` declarations and the private steps several handlers share; it may also keep
     a one-line `type` alias or a `const`. Helper types used only by tests stay in `tests.rs`.
+  - Check (models): `src/models/{table_name}/` is named after the database table. Its `mod.rs`
+    holds the table's one main model (`#[derive(PostgresEntity)]`) with its `impl`s, and the
+    `mod` / `pub use` of its siblings. A read-only model of the same table (`#[derive(PostgresReadEntity)]`,
+    a projection or a computed-column row) is its own file `models/{table_name}/{model_name}.rs`,
+    with no `ro_` prefix and no `PostgresEntity` derive. The tests of the models of a table are
+    one `models/{table_name}/tests.rs`. Findings: a model outside `models/{table_name}/`; a second
+    main model in a `mod.rs`; a read-only model derived with `PostgresEntity`, a hand-written
+    `COLUMNS` string or `TryFrom<&PgRow>`; a read-only model file with an `ro_` prefix; model tests
+    split over several files or inline.
+  - Check (controller owns the logic): a `#[grpc]` function holds the logic of its method: the
+    authorisation, the queries through the models, the rules and the conversion to the response.
+    A handler that only calls a `services/` function made for that one method (one consumer) is a
+    finding; logic shared by several methods stays in the domain's `mod.rs` or in a model's `impl`.
   - Report: inline, naming the directory or the owning repository; one-type-per-file findings
     once per file, listing the types and the file each one goes to.
 
