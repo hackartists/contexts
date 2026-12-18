@@ -123,6 +123,13 @@ Read the repository's `ci.yml` to confirm it calls the shared workflow and with 
     documented there. A doc comment that mostly explains the implementation, or a public function
     without purpose and parameters, is a non-blocking finding. Never ask for a comment inside a
     function body (C4).
+  - Check (one query): when a handler reads tables owned by the same service and assembles the
+    result into one kind of object (one response item type), it does so with a single SQL
+    statement (`UNION ALL` of the sources with a source column and the sort keys, or a join), not
+    one query per source joined with `try_join!` and merged in code, and never one query per
+    item. Data owned by another service comes through that service's gRPC and is out of scope. A
+    test pins the query count of such a list. A handler that issues several queries for one
+    result type is a blocking finding (C1 performance) naming the statements to merge.
   - Check (controller owns the logic): a `#[grpc]` function holds the logic of its method: the
     authorisation, the queries through the models, the rules and the conversion to the response.
     A handler that only calls a `services/` function made for that one method (one consumer) is a
