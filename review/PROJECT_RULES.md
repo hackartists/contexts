@@ -14,7 +14,7 @@ checked is in `COMMON.md`, `BACKEND.md` and `FRONTEND.md`.
   map (`services.yaml`); the repository's `README.md` is the authority on what it owns.
 - Shared code: domain-free Rust in `biyard/rbdk`; domain types, events, proto and the error enum in
   the owning service's `sdk/` (`<name>-sdk`); React UI used by more than one app in
-  `biyard/react-components`; CI in `biyard/rust-backend-ci` / `biyard/frontend-ci`.
+  the vendored `packages/` of each frontend repository; CI in `biyard/rust-backend-ci` / `biyard/frontend-ci`.
 - `biyard/dataroom` is the monorepo being split up. No new development goes there.
 - Internal stack is Rust and Go. Go is acceptable where Rust compile cost is a burden; keep its
   memory low by managing GC deliberately (`GOMEMLIMIT`, no allocation churn on hot paths).
@@ -133,8 +133,9 @@ git diff --numstat origin/dev...HEAD -- . ':!**/Cargo.lock' ':!**/pnpm-lock.yaml
 
 ## UI
 
-- Shared components come from `@biyard/components` (`biyard/react-components`); a component a
-  second app needs moves there. Screens follow the Biyard design rules (`FRONTEND.md` F8–F11):
+- Each repository owns its UI under its own `packages/` (`@biyard/components`, `@biyard/bff-client`,
+  … vendored as `workspace:*`; `biyard/react-components` is archived). A second app that needs a
+  component copies it. Screens follow the Biyard design rules (`FRONTEND.md` F8–F11):
   flat surfaces, colour for state only, sequential grade scales with labels, container queries
   inside panes, legible next steps, ignorable and reversible system actions, and mobile changes
   that never alter the desktop render.
@@ -145,8 +146,8 @@ git diff --numstat origin/dev...HEAD -- . ':!**/Cargo.lock' ':!**/pnpm-lock.yaml
 
 - ts-rs output comes from `make gen-ts`; it is gitignored in service repositories and never
   hand-edited. ts-rs derives sit behind the `ts-bridge` feature.
-- `react-components` commits the generated types its consumers need, regenerated only through
-  `DATAROOM_REV` and `scripts/gen-types.sh`.
+- Generated wire types live in `packages/bff-client` and `packages/auth-ui/types` of the consuming
+  repositories; they have no generator there and follow the owning service's ts-rs output.
 
 ## Documentation
 

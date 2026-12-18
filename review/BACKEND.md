@@ -52,9 +52,9 @@ Read the repository's `ci.yml` to confirm it calls the shared workflow and with 
     `e.to_string()` as the error); no catch-all variant (`Failed(String)`, `Internal(String)`,
     `Other`); no renumbered code; no 5xx variant with fields.
   - Check: a new user-facing code needs a ko + en entry `"{service}.{code:06}"` in the UI catalog
-    that shows it (`i18n-errors.ts` of the matching `@biyard/*` package in
-    `biyard/react-components`, or of the app). That is another repository: report it as a
-    follow-up PR to open, not a blocker of this one.
+    that shows it (`i18n-errors.ts` of the matching `@biyard/*` package under `packages/` of the frontend repository
+    that shows it, or of the app). That is another repository: report it as a follow-up PR to
+    open, not a blocker of this one.
   - Report: when flagging an inline string error or a catch-all, name the variants (with the next
     free code and the status) that the diff's failure cases imply. Blocking, except the catalog
     follow-up.
@@ -222,8 +222,8 @@ Read the repository's `ci.yml` to confirm it calls the shared workflow and with 
     paths `.gitignore` lists) and never committed or hand-edited. A new crate that emits
     TypeScript needs a `gen-ts` Makefile target and a matching `.gitignore` entry.
   - Report: inline. A change to a ts-rs type that a frontend consumes means the frontend's types
-    must be regenerated in its own repository (`react-components` `DATAROOM_REV` /
-    `scripts/gen-types.sh`, or the app's prepare script): mention that follow-up in the summary.
+    must be updated in its own repository (the copied types in `packages/bff-client` of the
+    frontend repository, or the app's prepare script): mention that follow-up in the summary.
 
 - [ ] **B11. Frontend/backend naming**
   - Check: when the diff adds or renames a Rust type whose UI counterpart already exists, or the

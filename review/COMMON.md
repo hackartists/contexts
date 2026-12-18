@@ -62,8 +62,7 @@ to apply.
       service"). When the scenario spans repositories, it is one PR per owning repository, and
       each of them names the scenario and links the others (`biyard/<repo>#<n>`). Flag a sibling
       that is mentioned but not linked, and flag code added here that another repository owns
-      (another service's domain logic, a UI component more than one app needs that belongs in
-      `react-components`, generic Rust plumbing that belongs in `rbdk`); name the owning
+      (another service's domain logic, generic Rust plumbing that belongs in `rbdk`); name the owning
       repository.
     - Each PR must stand on its own once merged: merging into `dev` deploys it. Flag a PR that
       leaves `dev` broken until a sibling merges (a consumer calling an RPC, event or type its
@@ -112,8 +111,6 @@ to apply.
     flagged: `//`, `/* */` and `#` comments; any comment inside a function body, `///` and
     `/** */` included, since tools ignore it there; and doc comments that narrate steps,
     implementation details, history, or TODOs.
-  - Exception: the `@usedBy <repo>, <repo>` tag in the declaration doc comment of a non-primitive
-    component in `react-components` is required there (F14), not a finding.
   - Check: every comment the diff adds. Whole-file scope: in a file the diff touches, comments the
     rules forbid are flagged too, even on unchanged lines. Untouched files stay as they are.
     Generated files keep their generator's header.

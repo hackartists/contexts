@@ -8,10 +8,12 @@ section of the summary (`COMMON.md`, "Review content").
 ## Which items apply
 
 - **General items (F1–F4)** apply to any frontend change.
-- **Biyard React items (F5–F13)** apply when the repository is `biyard/react-components` or
-  depends on its packages (`@biyard/components`, `@biyard/bff-client`, `@biyard/plugin-host`,
-  … as `git+ssh://git@github.com/biyard/react-components.git#<sha>&path:/packages/<name>`
-  entries in `package.json`). `biyard/tracky` is the reference consumer.
+- **Biyard React items (F5–F13)** apply when the repository holds the Biyard React packages
+  under `packages/` (`@biyard/components`, `@biyard/bff-client`, `@biyard/plugin-host`, … as
+  `workspace:*` entries in `package.json`): `biyard/dataroom-web`, `biyard/admin`,
+  `biyard/portal`, `biyard/tracky`, `biyard/dataroom-partners`. `biyard/react-components` is
+  archived (2026-12-17): the packages were copied into each of these repositories, which own
+  their copy independently. `biyard/tracky` is the reference consumer.
 - In other frontends (other products, landing pages), apply F5–F13 only where the repository's own
   rules or dependencies make them meaningful; say which you skipped. In F1 their own shared
   component library, if any, takes the place of `@biyard/components`.
@@ -24,26 +26,23 @@ Read `.github/workflows/ci.yml` first; what runs differs per repository.
   in `packageManager`, then `pnpm run typecheck`, `test` and `build` by default. `lint` is OFF
   unless the caller sets `lint: true` (tracky does not), so in such a repository lint-level rules
   below (F6 query keys, F9 scales) are yours to check.
-- `biyard/react-components`: prettier + eslint (`pnpm lint`, including the query-key
-  `no-restricted-syntax` rules on `packages/*/src` and `packages/*/ui`, and `biyard/ui-scales` on
-  `auth-ui`, `plugin-dataroom`, `plugin-assessments` and the storybook), typecheck, tests,
-  plugin-host contract tests, the Storybook build, and `generated-types` (`scripts/gen-types.sh
-  --check`) when `DATAROOM_REV` or the generator changes. Do not report what these catch.
+- The repositories above run typecheck, tests and build, including the tests of their vendored
+  `packages/`; none of them runs the `react-components` lint rules (query-key
+  `no-restricted-syntax`, `biyard/ui-scales`), so F6 and F9 are yours to check. Do not report
+  what CI catches.
 
 ## Checklist
 
 - [ ] **F1. UI reuse**
-  - Check: list what the shared component library exports — in `react-components`,
-    `packages/components/src/index.ts`; in a consumer, the same file at the pinned commit:
-    `gh api "repos/biyard/react-components/contents/packages/components/src/index.ts?ref=<sha from
-    package.json>" -H "Accept: application/vnd.github.raw"`. Compare every new or changed
+  - Check: list what the repository's own component package exports
+    (`packages/components/src/index.ts` in the repository, or the repository's `components/ui`
+    where it has no such package). Compare every new or changed
     component, element and style block in the diff against it. Flag markup built by hand where a
     shared component already does the job (button, input, select, combobox, dialog, sheet, drawer,
     dropdown menu, tabs, tooltip, table, badge, empty state, spinner, skeleton, and so on), and a
     local component that copies or nearly copies a shared one.
-  - A component that a second app needs belongs in `react-components`, in its own PR there (C2).
-    Only primitives start there; dedicated UI is developed in the repository that renders it and
-    is promoted when a second repository needs it (F14).
+  - There is no shared component repository: each repository owns its UI. A second repository that
+    needs a component copies it; do not ask for a new shared package.
   - Report: inline, naming the component and its import path. Collapse repeats into one comment
     listing the sites.
 
@@ -83,17 +82,18 @@ Read `.github/workflows/ci.yml` first; what runs differs per repository.
   - Report: inline. Do not ask the author to add BFF-level DTOs or validation; that duplication is
     itself a finding.
 
-- [ ] **F5. Shared package pins**
-  - Check: every `@biyard/*` entry in `package.json` points at the same `react-components`
-    commit, they move together, and `pnpm-lock.yaml` is refreshed with them. Every `@biyard/*`
-    package reached, directly or through another `@biyard/*` package, is listed (they are peer
-    dependencies). A Tailwind entry that renders a `@biyard/*` package lists its source as an
-    `@source` (`ui/styles/*.css` in tracky); without it the components render unstyled while
-    typecheck, tests and build stay green.
+- [ ] **F5. Vendored packages**
+  - Check: every `@biyard/*` entry in `package.json` is `workspace:*` and its package exists under
+    `packages/`; no `git+ssh://…/react-components` entry returns. `pnpm-lock.yaml` is refreshed
+    with `package.json`, and `pnpm-workspace.yaml` lists `packages/*`. A Tailwind entry that
+    renders a vendored package lists its directory as an `@source` (`ui/styles/*.css`, with
+    `@source not` for packages that render no markup); without it the components render
+    unstyled while typecheck, tests and build stay green. A change to a vendored package is made
+    in this repository only; do not ask for the same change in another repository's copy.
   - Report: inline on `package.json` or the stylesheet. Blocking.
 
 - [ ] **F6. React Query keys and server state**
-  - Rules (code of record: `react-components` `packages/bff-client/src/query-keys/`): every key
+  - Rules (code of record: `packages/bff-client/src/query-keys/` of the repository): every key
     comes from a factory in `@biyard/bff-client/query-keys` (or `coreQueryKey` /
     `pluginQueryKey`) — no inline `queryKey: [...]` array, no key built by `.slice()`, no key
     position read (`key[3]`) outside `assessmentKeyMatch`. A key starts with exactly one root
@@ -114,9 +114,9 @@ Read `.github/workflows/ci.yml` first; what runs differs per repository.
       realtime frame). A change to the global `QueryClient` defaults.
     - A realtime frame that changes cached data is mapped in `invalidationsFor`, not handled in a
       screen.
-    - A key added in `react-components` comes with its sample in `samples.fixture.ts`. A key a
-      consumer app needs that `bff-client` lacks is added in `react-components` first (C2), not
-      defined in the app.
+    - A key added to `packages/bff-client` comes with its sample in `samples.fixture.ts`. A key
+      the app needs that `bff-client` lacks is added to the repository's `packages/bff-client`,
+      not defined in the app.
     - A plugin UI uses react-query only through the shared `QueryClientProvider` of its bundle and
       the keys module; no second `QueryClient`, no key defined inside a plugin.
   - Report: repeats of one pattern once, with the sites. Blocking for a missing invalidation.
@@ -150,7 +150,7 @@ Read `.github/workflows/ci.yml` first; what runs differs per repository.
   - Report: inline, naming the rule. Design finding, not blocking.
 
 - [ ] **F9. Type, spacing, radius and shadow scales**
-  - Rules (`react-components` `eslint-rules/ui-scales.mjs`): named type roles (`text-caption`,
+  - Rules (`ui-scales.mjs` from the archived `react-components` `eslint-rules/`, not installed in any repository): named type roles (`text-caption`,
     `text-body-sm`, `text-base`, `text-heading-5`…`text-heading-1`, `text-display-2/1`) instead of
     arbitrary or Tailwind default sizes; font weight 400 or `font-semibold` only; radii
     `rounded-md` / `rounded-lg` / `rounded-full` only; shadows `shadow-e1`…`shadow-e5` only;
@@ -194,9 +194,9 @@ Read `.github/workflows/ci.yml` first; what runs differs per repository.
   - Report: inline, one comment per pattern.
 
 - [ ] **F12. Generated types and versions**
-  - Check: in `react-components`, the generated TypeScript paths listed in its README
-    ("Generated types") change only together with `DATAROOM_REV` / `scripts/gen-types.sh`,
-    never by hand. In a consumer, generated wire types are not hand-edited. Do not ask for a
+  - Check: the generated wire types under `packages/bff-client` and `packages/auth-ui/types` were
+    copied without a generator; a change to one matches the server contract it mirrors (ts-rs
+    output of the owning service) and the README of the package says where it came from. Do not ask for a
     `package.json` `"version"` bump: images and bundles are versioned by CI from the commit, not by
     that field.
   - Report: inline on the hand-edited file, pointing at the generator.
@@ -208,16 +208,6 @@ Read `.github/workflows/ci.yml` first; what runs differs per repository.
     not a requirement to mirror backend directories.
   - Report: inline, naming the backend type to align with. Recommendation.
 
-- [ ] **F14. Dedicated UI in react-components** (PRs to `react-components` only)
-  - Check: for each component, hook or util the diff adds or changes under
-    `packages/components/src`, decide whether it is a primitive: a design-system part (Button,
-    Input, Table), domain-free, used or clearly about to be used by two or more repositories.
-    Screen- or feature-specific UI (assessments, reports, data-room wording) is dedicated. For a
-    dedicated one, find its consumers by searching the sources of the repositories that depend on
-    `@biyard/components` (direct names, the `index.ts` barrel and sub-path imports, and the
-    `react-components` domain packages that use it); do not guess.
-  - Report: one comment in the summary: dedicated UI is developed in the repository that renders it
-    ("전용 UI는 해당 repo에서 개발할 것."), naming each such component and the repositories the search
-    found (for example `dataroom-web`, `tracky`). A dedicated component that stays needs
-    `@usedBy <repo>, <repo>` in its declaration doc comment (repository names only, not packages inside the repo and not discontinued services); flag a missing or stale tag. Not
-    blocking.
+- [ ] **F14. Retired**
+  - `react-components` is archived; dedicated-UI placement and the `@usedBy` tag no longer apply.
+    Do not require `@usedBy`; flag one that a PR adds only as unneeded.
