@@ -116,6 +116,13 @@ Read the repository's `ci.yml` to confirm it calls the shared workflow and with 
     main model in a `mod.rs`; a read-only model derived with `PostgresEntity`, a hand-written
     `COLUMNS` string or `TryFrom<&PgRow>`; a read-only model file with an `ro_` prefix; model tests
     split over several files or inline.
+  - Check (doc comments of public functions): the doc comment of a public function (a `#[grpc]`
+    handler, a model or service function) states its purpose and how to use it: what each
+    parameter or request field means, its default, what the caller needs (authorisation) and what
+    is returned. Implementation detail (query count, step order, how a value is derived) is not
+    documented there. A doc comment that mostly explains the implementation, or a public function
+    without purpose and parameters, is a non-blocking finding. Never ask for a comment inside a
+    function body (C4).
   - Check (controller owns the logic): a `#[grpc]` function holds the logic of its method: the
     authorisation, the queries through the models, the rules and the conversion to the response.
     A handler that only calls a `services/` function made for that one method (one consumer) is a
