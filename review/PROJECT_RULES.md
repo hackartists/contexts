@@ -14,7 +14,7 @@ checked is in `COMMON.md`, `BACKEND.md` and `FRONTEND.md`.
   map (`services.yaml`); the repository's `README.md` is the authority on what it owns.
 - Shared code: domain-free Rust in `biyard/rbdk`; domain types, events, proto and the error enum in
   the owning service's `sdk/` (`<name>-sdk`); React UI in
-  each frontend repository's own `packages/` (no shared UI repository); CI in `biyard/rust-backend-ci` / `biyard/frontend-ci`.
+  each frontend repository itself (`packages/`, or `apps/web/src` in `biyard/dataroom-web`) (no shared UI repository); CI in `biyard/rust-backend-ci` / `biyard/frontend-ci`.
 - `biyard/dataroom` is the monorepo being split up. No new development goes there.
 - Internal stack is Rust and Go. Go is acceptable where Rust compile cost is a burden; keep its
   memory low by managing GC deliberately (`GOMEMLIMIT`, no allocation churn on hot paths).
@@ -82,7 +82,7 @@ git diff --numstat origin/dev...HEAD -- . ':!**/Cargo.lock' ':!**/pnpm-lock.yaml
   in snake_case, in the directory of the domain that owns it, together with its `impl` blocks,
   trait impls and `From` / `TryFrom` conversions, so the type owns its behaviour. A `mod.rs` or a
   `#[grpc]` handler file defines no type (a one-line `type` alias or a `const` may stay in
-  `mod.rs`); test-only helper types stay in `tests.rs`.
+  `mod.rs`, and `models/{table_name}/mod.rs` holds the table's main model); test-only helper types stay in `tests.rs`.
 - **Typed values across boundaries**: events and gRPC messages carry sdk types, never JSON in a
   `String` or `serde_json::Value`.
 - **Frontend/backend naming**: a UI file that is the counterpart of a backend type keeps the link
@@ -133,14 +133,16 @@ git diff --numstat origin/dev...HEAD -- . ':!**/Cargo.lock' ':!**/pnpm-lock.yaml
 
 ## UI
 
-- Each repository owns its UI under its own `packages/` (`@biyard/components`, `@biyard/bff-client`,
-  … vendored as `workspace:*`; `biyard/react-components` is archived). A second app that needs a
+- Each repository owns its UI (`biyard/react-components` is archived): under `apps/web/src` in
+  `biyard/dataroom-web`, under `packages/` (`@biyard/components`, `@biyard/bff-client`, … as
+  `workspace:*`) in the other frontends. A second app that needs a
   component copies it. Screens follow the Biyard design rules (`FRONTEND.md` F8–F11):
   flat surfaces, colour for state only, sequential grade scales with labels, container queries
   inside panes, legible next steps, ignorable and reversible system actions, and mobile changes
   that never alter the desktop render.
-- Server state goes through `@biyard/bff-client` hooks and query-key factories; errors are shown
-  only through `describeError`.
+- Server state goes through tRPC hooks for new internal BFF APIs, otherwise through the
+  repository's BFF client hooks and query-key factories; errors are shown only through
+  `describeError`.
 
 ## Generated code
 

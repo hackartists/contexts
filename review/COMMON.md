@@ -117,7 +117,8 @@ to apply.
   - Report: ask for deletion. Suggest moving a comment's content into `README.md` or `docs/` only
     when it states a concept a reader must know to use the code, and only in the form the
     documentation rules (C6) allow; never for a comment that explains what the code does. Never
-    ask the author to ADD a comment or doc comment. One comment per file listing its lines; for
+    ask the author to ADD a comment or doc comment, except the doc comment of a public function
+    where the language conventions (`conventions.md`) require one. One comment per file listing its lines; for
     a doc comment, say whether it sits in a function body or describes implementation.
     Survives pruning.
 
