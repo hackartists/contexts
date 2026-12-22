@@ -6,7 +6,7 @@ service. Report it as the backend checklist section of the summary (`COMMON.md`,
 
 ## Which items apply
 
-- **Rust items (B1–B4)** apply to any Rust change.
+- **Rust items (B1–B4, B14)** apply to any Rust change.
 - **Service items (B5–B12)** apply to a Biyard service repository: its `Cargo.toml` depends on
   `biyard/rbdk` crates and `.github/workflows/ci.yml` calls `biyard/rust-backend-ci`. Their
   layout is in `biyard/template-rust-backend` (`README.md`, "Layout"): `src/` server crate,
@@ -84,6 +84,18 @@ Read the repository's `ci.yml` to confirm it calls the shared workflow and with 
     workflow's `db-tests` filter when the repository uses one.
   - Report: inline test modules ONCE, listing the files. A missing test: inline on the untested
     branch, naming the case.
+
+- [ ] **B14. Traits and extension points**
+  - Rules: project rules "Minimal-change extension points".
+  - Check: a `match` / `if` on a kind that the diff adds or extends, repeated in more than one
+    place; a new kind that needs edits in several existing files instead of one new file and one
+    registration line; one struct or function carrying the fields or branches of several kinds;
+    a caller naming a concrete kind where the trait serves; I/O inside a per-kind method (N+1).
+    A set that will not gain kinds is not a finding, nor is a trait for a single case with no
+    expected second kind.
+  - Report: inline, naming the pattern, the trait with its method signatures and the file each
+    kind goes to. Blocking when the diff adds a kind through scattered branches; otherwise a
+    recommendation.
 
 - [ ] **B5. Service ownership and layout**
   - Check: server code in `src/`, contract in `sdk/`, schema in this repository's

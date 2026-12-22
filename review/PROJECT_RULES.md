@@ -67,11 +67,17 @@ git diff --numstat origin/dev...HEAD -- . ':!**/Cargo.lock' ':!**/pnpm-lock.yaml
   `tests.rs`, submodules only it uses). A helper with one consumer lives inside that consumer
   until a second one needs it.
 - **Minimal-change extension points**: a feature that is one concept with several interchangeable
-  kinds gets a trait or enum-of-structs with one file per kind and one registration point at its
-  first implementation, so a new kind is a new file, not edits to a shared `match` across files.
-  The kind's behaviour lives in its trait impl in the owning sdk; a consumer calls it. In the UI, a
-  single-choice control whose option changes the downstream flow is the same signal. A fixed,
-  closed set of cases stays a plain `match`/`if`.
+  kinds (variable, source, widget, provider, event kind) gets a trait with one struct per kind,
+  one file per struct and one registration point (a factory) at its first implementation, so the
+  next kind is a new file plus one registration line, not edits to a shared `match` across files.
+  In Rust, use traits as far as the concept allows: each kind's validation, data needs and
+  computation are trait methods, and callers depend on the trait, never on the concrete kind.
+  Name the pattern being applied (Strategy, Factory, Interpreter, …) in the design and the PR
+  description. I/O stays outside the trait: a kind declares what it needs, one batched load
+  fetches it, and the trait computes purely. A public contract type's behaviour lives in its
+  trait impl in the owning sdk; a consumer calls it. In the UI, a single-choice control whose
+  option changes the downstream flow is the same signal. Only a set that will not gain kinds
+  stays a plain `match`/`if`.
 - **One file per gRPC method**: in a service, each `#[grpc]` function is its own file at
   `src/controllers/grpc/{version}/{domain...}/{method_name}.rs` (`src/controllers/grpc/v1/structure/list.rs`),
   named after the method in snake_case. A helper used by several methods of one domain sits in
