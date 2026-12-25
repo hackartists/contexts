@@ -37,8 +37,8 @@ A PR is scoped to one **user scenario** (something a user can now do end to end)
   change (sdk types, proto, events) merges first and stays backward compatible, and consumers
   follow with a bump to the merged ref. For PR deployments, a line `peer: <ENV_NAME>=<release>`
   in a backend PR description points it at a sibling PR's release (`biyard/rust-backend-ci`).
-- A contract is changed only in the repository that owns it, never copied or redefined by a
-  consumer.
+- A contract is changed first in the repository that owns it. A consumer may define its own copy
+  of an event struct or build a client from the owner's proto, keeping the same wire form.
 - Anything the scenario does not need (an unrelated refactor, a drive-by fix, a second scenario)
   goes in its own PR. A scenario too large to review is cut into smaller scenarios that each work
   on their own.
