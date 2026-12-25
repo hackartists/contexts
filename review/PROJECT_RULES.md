@@ -112,8 +112,8 @@ git diff --numstat origin/dev...HEAD -- . ':!**/Cargo.lock' ':!**/pnpm-lock.yaml
   never add a catch-all variant.
 - Unit tests in a separate `tests.rs` beside the module (`foo/mod.rs` + `foo/tests.rs`); no
   inline `mod tests { .. }`; move any you find in a file you touch.
-- Another service is used only through its `<name>-sdk`. An sdk is contract only, with heavy parts
-  behind features.
+- Never depend on another service's server crate. An sdk is contract only, with heavy parts behind
+  features.
 - Proto packages are versioned (`biyard.<name>.v1`); breaking changes go into a new version. Kafka
   payloads stay backward compatible or become a new event version.
 - All rbdk crates are pinned to one ref.

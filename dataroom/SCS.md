@@ -11,8 +11,8 @@ in any `services/<name>` or `plugins/<name>`. It adds to `CLAUDE.md`, `docs/arch
 - `services/<name>` are core systems every workspace gets; `plugins/<name>` are features a space
   opts into. `services/dataroom` and `services/assessment` are not plugins: their `ui/` is a
   library the console renders as fixed routes (`data-rooms/*`, `assessments/*`), with no bundle.
-- Its backend talks to other systems only over gRPC and typed Kafka events. It may depend on
-  another system's `<name>-sdk` only, never on its server crate, and reads another system's
+- Its backend talks to other systems only over gRPC and typed Kafka events. It never depends on
+  another system's server crate, and reads another system's
   table only through a `#[postgres(skip_schema)]` mirror.
 - The browser reaches it only through `services/bff` (`CoreCall` for workspace, `PluginCall` for
   plugins). Adding a method never adds a BFF route.
@@ -144,8 +144,8 @@ ui/
 | Need | How |
 |---|---|
 | Browser calls this SCS | `PluginCall` / `CoreCall` through the BFF dispatchers; the UI uses `host.call` or `@biyard/bff-client` |
-| This SCS calls another | the callee's `<name>-sdk` client (`grpc-client`) wrapped in `src/services/`, internal methods authenticated with `dr-server-key` |
-| Tell others something happened | `#[event]` producer with its schema in the producer's sdk; consumers dedupe on `event_id` |
+| This SCS calls another | the callee's gRPC client (from its `<name>-sdk` or built from its proto) wrapped in `src/services/`, internal methods authenticated with `dr-server-key` |
+| Tell others something happened | `#[event]` producer; consumers dedupe on `event_id` |
 | Use another SCS's domain types | depend on its `<name>-sdk`, schema-only (no heavy features) |
 | Read another SCS's data | `skip_schema` mirror with a strict subset of the owner's columns |
 | Show another SCS's UI | import its exposed UI module (as dataroom does with the assessment renderer) and call through the same host |
@@ -166,9 +166,8 @@ An SCS that exposes a contract to other SCSs has `<name>/sdk/`, a package named 
   `ts-bridge`) so schema-only consumers do not pay for them.
 - The `ServiceError` enum is shared by sdk and server. Never add a separate sdk error type: codes
   and status are part of the contract.
-- Event schemas are producer-owned: the event struct and every type in its fields are defined in
-  the producer's sdk. Never import a consumer's or another SCS's type to build an event; to carry
-  a value received from another SCS, define an own type and convert.
+- Event structs may be defined by each repository that publishes or consumes them, with the same
+  topic, key and serialized form on both sides.
 - Types own their behaviour: per-type logic (prompt, answer JSON schema, value parsing and
   validation) is a trait impl in the owning sdk. A consumer calls it and never re-implements it
   from a type-label string (data-view widget extraction lives on `DataViewComponent` in
