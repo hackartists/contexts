@@ -297,11 +297,9 @@ Before opening one, check:
       `AsStatusCode` on an error enum, and no inline string errors.
 - [ ] Each new user-facing error code has ko and en catalog entries, and UI shows errors only
       through `describeError` (never `e.message` or a `kind` branch).
-- [ ] Cross-SCS code depends only on `<name>-sdk`, never a server crate; sdk→sdk deps form a
-      DAG; an sdk holds no DB, tokio, Kafka publishing or server logic, heavy parts behind features.
-- [ ] Event structs and all their field types are defined in the producer's sdk, never with a
-      consumer's or another SCS's type; per-type behaviour is a trait impl in the owning sdk,
-      not re-implemented by a consumer.
+- [ ] No cross-SCS dependency on a server crate; sdk→sdk deps form a DAG; an sdk holds no DB,
+      tokio, Kafka publishing or server logic, heavy parts behind features.
+- [ ] Per-type behaviour is a trait impl in the owning sdk, not re-implemented by a consumer.
 - [ ] An SCS with an sdk has one `ServiceError` enum in `sdk/src/error.rs`, shared by sdk and
       server; no separate sdk error type.
 - [ ] Events and gRPC messages carry sdk types, not JSON in `String` / `serde_json::Value`.
